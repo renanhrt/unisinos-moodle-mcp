@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- **Busca no material** (`moodle_index_materials`, `moodle_search_materials`): indexa PDFs, slides, Word, planilhas, páginas e descrições das atividades neste computador e busca por palavras-chave e por sentido, citando arquivo e página. O índice é atualizado só no que mudou.
+- Modelo de busca multilíngue local (multilingual-e5-small, ~135 MB, baixado na primeira indexação, com hash conferido).
+- `npm run eval:rag` mede a qualidade da busca com perguntas próprias.
+
 ## 0.7.1
 
 - Corrigido: `moodle_upcoming_deadlines` devolvia o id errado (o `cmid`, em `instanceId`). Agora traz `cmid` e, separados, `assignmentId` (tarefas) e `quizId` (questionários), que são os ids que as outras ferramentas pedem.

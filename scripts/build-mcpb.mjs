@@ -4,7 +4,7 @@
 //   3. gera manifest.json com a lista real de ferramentas
 //   4. valida e empacota em releases/unisinos-moodle-mcp-<versão>.mcpb
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -29,6 +29,19 @@ writeFileSync(
 );
 run("npm ci --omit=dev --ignore-scripts --no-audit --no-fund", stage);
 rmSync(join(stage, "package-lock.json"));
+
+// onnxruntime-web traz ~145 MB de variantes (WebGPU, WebGL…). O MCP usa só a versão WebAssembly:
+// fica o módulo que "onnxruntime-web/wasm" carrega e o .wasm correspondente (~15 MB).
+const ortDist = join(stage, "node_modules", "onnxruntime-web", "dist");
+const KEEP = new Set(["ort.wasm.bundle.min.mjs", "ort.wasm.min.mjs", "ort-wasm-simd-threaded.wasm", "ort-wasm-simd-threaded.mjs"]);
+let pruned = 0;
+for (const f of readdirSync(ortDist)) {
+  if (!KEEP.has(f)) {
+    rmSync(join(ortDist, f), { recursive: true, force: true });
+    pruned++;
+  }
+}
+console.log(`» onnxruntime-web: ${pruned} arquivos não usados removidos`);
 
 console.log("» lendo as ferramentas do servidor");
 const { createServer } = await import(new URL("../dist/server.js", import.meta.url));

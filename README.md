@@ -16,6 +16,7 @@ Servidor [MCP](https://modelcontextprotocol.io) que conecta o **Claude** ao **Mo
 - *"Como está minha agenda das próximas duas semanas?"* — calendário completo
 - *"Como estão minhas notas?"* — boletim de cada disciplina, com comentários dos professores
 - *"Resuma os slides da última aula de Engenharia de Software"* — lê PDFs, PPTX, DOCX, planilhas e páginas
+- *"Em qual aula o professor explicou intervalo de confiança?"* — busca em todo o material e responde citando arquivo e página
 - *"Baixe todos os PDFs de Álgebra"* — salva em `Downloads/Moodle Unisinos/<disciplina>`
 - *"Já entreguei o trabalho de Algoritmos?"* / *"Entrega o arquivo C:\...\trabalho.pdf na Etapa 3"*
 - *"Tem aviso novo dos professores?"* — fóruns, notificações e mensagens
@@ -94,10 +95,22 @@ Tudo que **altera** o Moodle funciona em duas etapas: o Claude mostra uma **pré
 | Disciplinas | `moodle_list_courses`, `moodle_get_course_contents` |
 | Prazos e notas | `moodle_upcoming_deadlines`, `moodle_calendar`, `moodle_whats_new`, `moodle_get_grades`, `moodle_grades_overview`, `moodle_list_notifications`, `moodle_mark_read` |
 | Arquivos | `moodle_read_file` (PDF, PPTX, DOCX, XLSX, HTML, texto, imagens), `moodle_download_file` |
+| Busca no material | `moodle_index_materials`, `moodle_search_materials` |
 | Tarefas | `moodle_list_assignments`, `moodle_get_assignment_status`, `moodle_submit_assignment`, `moodle_remove_submission` |
 | Fóruns | `moodle_list_forums`, `moodle_list_discussions`, `moodle_read_discussion`, `moodle_reply_forum`, `moodle_create_discussion`, `moodle_delete_forum_post` |
 | Mensagens | `moodle_list_conversations`, `moodle_read_conversation`, `moodle_search_people`, `moodle_send_message` |
 | Questionários | `moodle_list_quizzes`, `moodle_quiz_start`, `moodle_quiz_questions`, `moodle_quiz_answer`, `moodle_quiz_next_page`, `moodle_quiz_finish`, `moodle_quiz_review` |
+
+## Busca no material (RAG)
+
+Diga **"indexa o material das minhas disciplinas"** uma vez. O MCP lê PDFs, slides, Word, planilhas, páginas e descrições das atividades, corta em trechos por página/slide e guarda um índice **só neste computador** (`~/.unisinos-moodle-mcp/index`). Depois pergunte o que quiser: *"onde o professor explicou ANOVA?"*, *"me explica autovalores com base nos slides"*. A resposta cita arquivo e página.
+
+- **Primeira vez:** baixa um modelo de busca multilíngue (~135 MB, [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small), licença MIT) e lê todo o material. Em 5 disciplinas (~300 arquivos, ~2.000 trechos) levou cerca de 3,5 min.
+- **Depois:** só relê o que mudou (segundos). O material não sai do computador: os vetores são gerados localmente.
+- **Como busca:** palavras-chave (BM25) + sentido (vetores), combinadas por Reciprocal Rank Fusion.
+- **Fica de fora:** imagens, áudio, vídeo, `.doc/.ppt/.xls` antigos e PDFs escaneados (sem texto).
+
+Para medir a qualidade com as suas próprias perguntas: `npm run eval:rag` (formato do arquivo no topo de `scripts/eval-rag.mjs`). Num teste com 35 perguntas sobre o material real, a resposta certa apareceu entre os 5 primeiros resultados em 80% dos casos (89% aceitando a página vizinha), contra 71% usando só palavras-chave ou só vetores.
 
 ## Problemas comuns
 
