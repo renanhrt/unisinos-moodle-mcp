@@ -30,6 +30,8 @@ export class LocalEmbedder implements Embedder {
       Array.from({ length: count }, () =>
         new Promise<void>((resolve, reject) => {
           const worker = new Worker(url, { workerData: { dir, maxTokens: MODEL.maxTokens } });
+          // ociosos, os workers não seguram o processo aberto
+          worker.unref();
           worker.once("error", reject);
           worker.on("message", (msg: { ready?: boolean; id?: number; vectors?: Float32Array[]; error?: string }) => {
             if (msg.ready) {

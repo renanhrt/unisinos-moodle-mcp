@@ -30,4 +30,9 @@ if (cmd === "login") {
   const server = createServer();
   await server.connect(new StdioServerTransport());
   console.error("unisinos-moodle MCP rodando (stdio).");
+  // Quando o Claude fecha a conexão, encerra. Sem isso, os workers do modelo de busca
+  // (ou uma indexação em andamento) deixariam o processo vivo, órfão.
+  const quit = () => process.exit(0);
+  process.stdin.on("end", quit);
+  process.stdin.on("close", quit);
 }
