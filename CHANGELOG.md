@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- Corrigido: depois de uma busca no material, o servidor continuava rodando quando o Claude fechava a conexão (os workers do modelo seguravam o processo). Agora ele encerra junto.
+
 ## 0.8.0
 
 - **Busca no material** (`moodle_index_materials`, `moodle_search_materials`): indexa PDFs, slides, Word, planilhas, páginas e descrições das atividades neste computador e busca por palavras-chave e por sentido, citando arquivo e página. O índice é atualizado só no que mudou.
